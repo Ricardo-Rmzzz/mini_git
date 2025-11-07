@@ -19,8 +19,14 @@
       </a>
       <div class="navbar-nav ms-auto">
         <span class="navbar-text">
+          {% if repo_actual %}
+          <i class="fas fa-folder me-1"></i>{{ repo_actual }} |
           <i class="fas fa-code-branch me-1"></i>
           Rama: <span id="rama-actual" class="badge bg-primary">{{ rama_actual }}</span>
+          {% else %}
+          <i class="fas fa-exclamation-triangle me-1"></i>
+          <span class="badge bg-warning">Sin repositorio</span>
+          {% endif %}
         </span>
       </div>
     </div>
@@ -28,9 +34,59 @@
 
   <div class="container-fluid py-4">
     <div class="row g-4">
-      <!-- Panel Principal - Commits -->
-      <div class="col-lg-8">
-        <div class="card shadow-sm border-0 h-100">
+      <!-- Panel Izquierdo - Repositorio, Commits e Historial -->
+      <div class="col-lg-6">
+        <!-- Gestión de Repositorios -->
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-dark text-white">
+            <h6 class="mb-0">
+              <i class="fas fa-folder me-2"></i>Gestión de Repositorios
+            </h6>
+          </div>
+          <div class="card-body">
+            {% if repo_actual %}
+            <div class="alert alert-info mb-3">
+              <i class="fas fa-info-circle me-2"></i>
+              Repositorio actual: <strong>{{ repo_actual }}</strong>
+            </div>
+            {% else %}
+            <div class="alert alert-warning mb-3">
+              <i class="fas fa-exclamation-triangle me-2"></i>
+              No hay repositorio seleccionado
+            </div>
+            {% endif %}
+            
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Nuevo Repositorio</label>
+              <div class="input-group">
+                <input type="text" id="nuevo-repositorio" class="form-control" placeholder="mi-proyecto">
+                <button class="btn btn-dark" id="crear-repositorio">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+            
+            {% if repositorios %}
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Cambiar Repositorio</label>
+              <select id="select-repositorio" class="form-select">
+                <option value="">Selecciona repositorio</option>
+                {% for repo in repositorios %}
+                <option value="{{ repo }}" {% if repo==repo_actual %}selected{% endif %}>
+                  {{ repo }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="btn btn-secondary w-100" id="cambiar-repositorio">
+              <i class="fas fa-exchange-alt me-2"></i>Cambiar Repositorio
+            </button>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Nuevo Commit -->
+        <div class="card shadow-sm border-0 mb-4">
           <div class="card-header bg-primary text-white">
             <h5 class="mb-0">
               <i class="fas fa-plus-circle me-2"></i>Nuevo Commit
@@ -68,84 +124,8 @@
             </form>
           </div>
         </div>
-      </div>
 
-      <!-- Panel Lateral - Gestión -->
-      <div class="col-lg-4">
-        <div class="row g-4">
-          <!-- Gestión de Ramas -->
-          <div class="col-12">
-            <div class="card shadow-sm border-0">
-              <div class="card-header bg-success text-white">
-                <h6 class="mb-0">
-                  <i class="fas fa-code-branch me-2"></i>Gestión de Ramas
-                </h6>
-              </div>
-              <div class="card-body">
-                <div class="mb-3">
-                  <label class="form-label fw-semibold">Nueva Rama</label>
-                  <div class="input-group">
-                    <input type="text" id="nueva-rama" class="form-control" placeholder="feature/nueva-funcionalidad">
-                    <button class="btn btn-success" id="crear-rama">
-                      <i class="fas fa-plus"></i>
-                    </button>
-                  </div>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label fw-semibold">Cambiar Rama</label>
-                  <select id="select-rama" class="form-select">
-                    {% for rama in ramas %}
-                    <option value="{{ rama }}" {% if rama==rama_actual %}selected{% endif %}>
-                      {{ rama }}
-                    </option>
-                    {% endfor %}
-                  </select>
-                </div>
-                <button class="btn btn-warning w-100" id="cambiar-rama">
-                  <i class="fas fa-exchange-alt me-2"></i>Cambiar Rama
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Merge de Ramas -->
-          <div class="col-12">
-            <div class="card shadow-sm border-0">
-              <div class="card-header bg-danger text-white">
-                <h6 class="mb-0">
-                  <i class="fas fa-code-merge me-2"></i>Fusionar Ramas
-                </h6>
-              </div>
-              <div class="card-body">
-                <div class="mb-3">
-                  <label class="form-label fw-semibold">Rama Origen</label>
-                  <select id="origen" class="form-select">
-                    <option value="">Selecciona rama origen</option>
-                    {% for rama in ramas %}
-                    <option value="{{ rama }}">{{ rama }}</option>
-                    {% endfor %}
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label fw-semibold">Rama Destino</label>
-                  <select id="destino" class="form-select">
-                    <option value="">Selecciona rama destino</option>
-                    {% for rama in ramas %}
-                    <option value="{{ rama }}">{{ rama }}</option>
-                    {% endfor %}
-                  </select>
-                </div>
-                <button class="btn btn-danger w-100" id="merge-btn">
-                  <i class="fas fa-code-merge me-2"></i>Hacer Merge
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Historial de Commits -->
-      <div class="col-12">
+        <!-- Historial de Commits -->
         <div class="card shadow-sm border-0">
           <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
             <h5 class="mb-0">
@@ -155,9 +135,106 @@
               <i class="fas fa-sync-alt"></i>
             </button>
           </div>
-          <div class="card-body p-0">
+          <div class="card-body p-0" style="max-height: 400px; overflow-y: auto;">
             <div id="historial" class="timeline-container">
               <!-- Los commits se cargarán aquí -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Derecho - Gestión de Ramas y Operaciones -->
+      <div class="col-lg-6">
+        <!-- Gestión de Ramas -->
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-success text-white">
+            <h6 class="mb-0">
+              <i class="fas fa-code-branch me-2"></i>Gestión de Ramas
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Nueva Rama</label>
+              <div class="input-group">
+                <input type="text" id="nueva-rama" class="form-control" placeholder="feature/nueva-funcionalidad">
+                <button class="btn btn-success" id="crear-rama">
+                  <i class="fas fa-plus"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Cambiar Rama</label>
+              <select id="select-rama" class="form-select">
+                {% for rama in ramas %}
+                <option value="{{ rama }}" {% if rama==rama_actual %}selected{% endif %}>
+                  {{ rama }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="btn btn-warning w-100" id="cambiar-rama">
+              <i class="fas fa-exchange-alt me-2"></i>Cambiar Rama
+            </button>
+          </div>
+        </div>
+
+        <!-- Merge de Ramas -->
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-danger text-white">
+            <h6 class="mb-0">
+              <i class="fas fa-code-merge me-2"></i>Fusionar Ramas
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Rama Origen</label>
+              <select id="origen" class="form-select">
+                <option value="">Selecciona rama origen</option>
+                {% for rama in ramas %}
+                <option value="{{ rama }}">{{ rama }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Rama Destino</label>
+              <select id="destino" class="form-select">
+                <option value="">Selecciona rama destino</option>
+                {% for rama in ramas %}
+                <option value="{{ rama }}">{{ rama }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="btn btn-danger w-100" id="merge-btn">
+              <i class="fas fa-code-merge me-2"></i>Hacer Merge
+            </button>
+          </div>
+        </div>
+
+        <!-- Comparar Commits -->
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-warning text-dark">
+            <h6 class="mb-0">
+              <i class="fas fa-not-equal me-2"></i>Comparar Commits
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Hash Commit 1</label>
+                <input type="text" id="hash1" class="form-control" placeholder="Ej: a1b2c3d4e5">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Hash Commit 2</label>
+                <input type="text" id="hash2" class="form-control" placeholder="Ej: f6g7h8i9j0">
+              </div>
+              <div class="col-12">
+                <button class="btn btn-warning w-100" id="comparar-btn">
+                  <i class="fas fa-not-equal me-2"></i>Comparar Commits
+                </button>
+              </div>
+            </div>
+            <div id="resultado-comparacion" class="mt-3" style="display: none;">
+              <!-- Resultado de la comparación -->
             </div>
           </div>
         </div>
